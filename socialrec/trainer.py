@@ -220,6 +220,7 @@ class Trainer:
                 cond_emb=cond_batch,
                 use_cfg=self._use_cfg(cond_batch),
                 cfg_scale=self.args.cfg_scale,
+                legacy_cfg_rescale=self.args.legacy_cfg_rescale,
             )
 
         # MLP and AutoEncoder are trained on q(x_t | x_0).

@@ -181,21 +181,54 @@ class GaussianDiffusion(nn.Module):
         posterior_log_variance_clipped = self._extract_into_tensor(self.posterior_log_variance_clipped, t, x_t.shape)
         return posterior_mean, posterior_variance, posterior_log_variance_clipped
 
-    def _predict_xstart(self, model, x, t, cond_emb=None, use_cfg=False, cfg_scale=1.0):
+    def _predict_xstart(
+        self,
+        model,
+        x,
+        t,
+        cond_emb=None,
+        use_cfg=False,
+        cfg_scale=1.0,
+        legacy_cfg_rescale=False,
+    ):
         if use_cfg and cond_emb is not None and cfg_scale != 1.0:
             pred_cond = model(x, t, cond_emb=cond_emb, cond_drop_prob=0.0, force_uncond=False)
             pred_uncond = model(x, t, cond_emb=cond_emb, cond_drop_prob=0.0, force_uncond=True)
+            # Standard classifier-free guidance, Eq.(13) of the paper:
+            # pred = pred_uncond + omega * (pred_cond - pred_uncond)
             cfg_pred = pred_uncond + cfg_scale * (pred_cond - pred_uncond)
-            std_cond = torch.std(pred_cond, dim=-1, keepdim=True, unbiased=False)
-            std_cfg = torch.std(cfg_pred, dim=-1, keepdim=True, unbiased=False)
-            rescaled_pred = cfg_pred * (std_cond / (std_cfg + 1e-5))
-            pred_xstart = 0.7 * rescaled_pred + 0.3 * cfg_pred
+            if legacy_cfg_rescale:
+                # EXPERIMENTAL/LEGACY path (not the paper): std-based CFG rescale
+                # followed by 0.7/0.3 blending with the standard CFG output.
+                std_cond = torch.std(pred_cond, dim=-1, keepdim=True, unbiased=False)
+                std_cfg = torch.std(cfg_pred, dim=-1, keepdim=True, unbiased=False)
+                rescaled_pred = cfg_pred * (std_cond / (std_cfg + 1e-5))
+                pred_xstart = 0.7 * rescaled_pred + 0.3 * cfg_pred
+            else:
+                pred_xstart = cfg_pred
         else:
             pred_xstart = model(x, t, cond_emb=cond_emb, cond_drop_prob=0.0, force_uncond=False)
         return pred_xstart
 
-    def p_mean_variance(self, model, x, t, cond_emb=None, use_cfg=False, cfg_scale=1.0):
-        pred_xstart = self._predict_xstart(model, x, t, cond_emb=cond_emb, use_cfg=use_cfg, cfg_scale=cfg_scale)
+    def p_mean_variance(
+        self,
+        model,
+        x,
+        t,
+        cond_emb=None,
+        use_cfg=False,
+        cfg_scale=1.0,
+        legacy_cfg_rescale=False,
+    ):
+        pred_xstart = self._predict_xstart(
+            model,
+            x,
+            t,
+            cond_emb=cond_emb,
+            use_cfg=use_cfg,
+            cfg_scale=cfg_scale,
+            legacy_cfg_rescale=legacy_cfg_rescale,
+        )
         model_mean, _, model_log_variance = self.q_posterior_mean_variance(pred_xstart, x, t)
         return {'mean': model_mean, 'log_variance': model_log_variance, 'pred_xstart': pred_xstart}
 
@@ -208,6 +241,7 @@ class GaussianDiffusion(nn.Module):
         cond_emb=None,
         use_cfg=False,
         cfg_scale=1.0,
+        legacy_cfg_rescale=False,
         initial_noise=None,
     ):
         """Run a matched forward-noise and reverse-recovery process.
@@ -266,10 +300,13 @@ class GaussianDiffusion(nn.Module):
                 dtype=torch.long,
             )
 
-            ratio = step / max(1, steps - 1)
-            current_cfg_scale = (
-                1.0 + (cfg_scale - 1.0) * ratio
-            )
+            if legacy_cfg_rescale:
+                # EXPERIMENTAL/LEGACY: step-dependent CFG ramp.
+                ratio = step / max(1, steps - 1)
+                current_cfg_scale = 1.0 + (cfg_scale - 1.0) * ratio
+            else:
+                # Official paper path: constant omega = cfg_scale (Eq.(13)).
+                current_cfg_scale = cfg_scale
 
             out = self.p_mean_variance(
                 model,
@@ -278,6 +315,7 @@ class GaussianDiffusion(nn.Module):
                 cond_emb=cond_emb,
                 use_cfg=use_cfg,
                 cfg_scale=current_cfg_scale,
+                legacy_cfg_rescale=legacy_cfg_rescale,
             )
 
             if step > 0 and sampling_noise:

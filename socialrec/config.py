@@ -106,11 +106,21 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument('--text_emb_dim', type=int, default=1024)
     parser.add_argument('--text_residual', type=float, default=0.0)
     parser.add_argument('--text_pred_weight', type=float, default=0.0, help=argparse.SUPPRESS)
-    parser.add_argument('--align_weight', type=float, default=0.05)
+    parser.add_argument(
+        '--align_weight',
+        type=float,
+        default=0.05,
+        help='Maximum semantic-collaborative alignment weight, corresponding to lambda_align^max in the paper. The existing warmup/cosine-decay scheduling is unchanged.',
+    )
     parser.add_argument('--degree_alpha', type=float, default=0.0)
 
     parser.add_argument('--use_text_edge_reweight', type=int, choices=[0, 1], default=1)
-    parser.add_argument('--edge_reweight_alpha', type=float, default=0.30)
+    parser.add_argument(
+        '--edge_reweight_alpha',
+        type=float,
+        default=0.30,
+        help='Gamma / base retention coefficient in the paper: w = gamma + (1-gamma) * sim^rho. The similarity uses the normalized preference semantic vectors x_u.',
+    )
     parser.add_argument('--edge_reweight_power', type=float, default=1.0)
     parser.add_argument('--edge_reweight_clip_min', type=float, default=0.05)
     parser.add_argument('--use_text_pseudo_neighbors', type=int, choices=[0, 1], default=0, help=argparse.SUPPRESS)
@@ -138,19 +148,35 @@ def build_parser() -> argparse.ArgumentParser:
         default='text',
         help='Use correct text, no text condition, or a fixed shuffled user-text condition only in recovery.',
     )
-    parser.add_argument('--recovery_loss_weight', type=float, default=1.0)
+    parser.add_argument(
+        '--recovery_loss_weight',
+        type=float,
+        default=1.0,
+        help='Weight of the diffusion recovery loss, corresponding to mu in the paper. NOT the social ranking fusion coefficient.',
+    )
     parser.add_argument('--recovery_hidden_mult', type=int, default=2)
     parser.add_argument('--recovery_bottleneck', type=int, default=16)
     parser.add_argument('--cond_dropout', type=float, default=0.10)
     parser.add_argument('--cond_scale', type=float, default=1.0)
 
     parser.add_argument('--use_cfg', type=int, choices=[0, 1], default=1)
-    parser.add_argument('--cfg_scale', type=float, default=1.5)
+    parser.add_argument(
+        '--cfg_scale',
+        type=float,
+        default=1.5,
+        help='Omega in the paper, Eq.(13): pred = pred_uncond + omega * (pred_cond - pred_uncond).',
+    )
+    parser.add_argument(
+        '--legacy_cfg_rescale',
+        type=str2bool,
+        default=False,
+        help='EXPERIMENTAL/LEGACY: after standard CFG, apply the old std-based CFG rescale, 0.7/0.3 blending, and step-dependent CFG ramp. Default False; the official paper path uses standard CFG only.',
+    )
     parser.add_argument(
         '--diff_pred_weight',
         type=float,
         default=1.0,
-        help='Fusion coefficient for raw or recovered social representation.',
+        help='Ranking fusion coefficient for raw or recovered social representation (author-approved Figure-1 mechanism). NOT mu in the paper.',
     )
 
     parser.add_argument('--use_degree_diff_residual', type=int, choices=[0, 1], default=0)

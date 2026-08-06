@@ -16,7 +16,7 @@ python main.py \
   --text_proj_dropout 0.10 \
   --lr 5e-3 \
   --difflr 1e-3 \
-  --reg 5e-3 \
+  --reg 3e-3 \
   --decay 0.985 \
   --decay_step 1 \
   --n_epoch 999 \
@@ -43,18 +43,20 @@ python main.py \
   --text_emb_file ./datasets/yelp/user_text_emb_bge.npy \
   --text_emb_dim 1024 \
   --text_residual 0.0 \
-  --align_weight 0.01 \
+  --align_weight 0.05 \
   --degree_alpha 0.0 \
   --use_text_edge_reweight 1 \
-  --edge_reweight_alpha 0.10 \
+  --edge_reweight_alpha 0.30 \
   --edge_reweight_power 1.0 \
   --edge_reweight_clip_min 0.05 \
   --use_cond_diff 1 \
   --cond_dropout 0.10 \
   --cond_scale 1.0 \
   --use_cfg 1 \
-  --cfg_scale 1.2 \
+  --cfg_scale 1.5 \
+  --legacy_cfg_rescale 0 \
   --diff_pred_weight 1.25 \
+  --recovery_loss_weight 1.00 \
   --use_degree_diff_residual 0 \
   --degree_diff_alpha 0.35 \
   --degree_diff_min 0.20 \

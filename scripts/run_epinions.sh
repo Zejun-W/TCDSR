@@ -54,7 +54,9 @@ python main.py \
   --cond_scale 1.0 \
   --use_cfg 1 \
   --cfg_scale 1.5 \
+  --legacy_cfg_rescale 0 \
   --diff_pred_weight 1.0 \
+  --recovery_loss_weight 1.00 \
   --use_degree_diff_residual 0 \
   --degree_diff_alpha 0.35 \
   --degree_diff_min 0.20 \

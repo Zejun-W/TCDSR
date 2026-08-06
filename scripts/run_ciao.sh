@@ -12,13 +12,16 @@ python main.py \
   --use_text 1 \
   --use_cond_diff 1 \
   --use_cfg 1 \
-  --cfg_scale 2.0 \
+  --cfg_scale 1.5 \
+  --legacy_cfg_rescale 0 \
   --cond_dropout 0.10 \
   --align_weight 0.05 \
   --degree_alpha 0.0 \
   --diff_pred_weight 0.5 \
+  --recovery_loss_weight 0.50 \
   --text_residual 0.0 \
-  --use_text_edge_reweight 0 \
+  --use_text_edge_reweight 1 \
+  --edge_reweight_alpha 0.30 \
   --lr 5e-3 \
   --difflr 1e-3 \
   --reg 2e-2 \

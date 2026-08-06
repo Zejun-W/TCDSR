@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+
+# Data, checkpoints, logs (not distributed in this repository)
+datasets/
+Model/
+History/
+*.log
