@@ -1,0 +1,35 @@
+{
+  "users": 3660,
+  "items": 9751,
+  "total": 124104,
+  "matrices": {
+    "train": {
+      "nnz": 102114,
+      "coordinate_sha256": "812e3a4a95619169f525c146525feb544c38bcfc12df7417b66668c9d3c91a4c"
+    },
+    "val": {
+      "nnz": 10995,
+      "coordinate_sha256": "664908536e2c3d58de2fe95d678a9e559f7f3ccdb80c0421c385a7cfec71e2ad"
+    },
+    "test": {
+      "nnz": 10995,
+      "coordinate_sha256": "2d7b01a29282d3566e73c4440063e0f0410f587d4b1e9f92a5c0e93098ff2935"
+    },
+    "social": {
+      "nnz": 70874,
+      "coordinate_sha256": "bb8e8f1e2d3232c63d6ace74c8c65ddb36d43c6029d01c5bc5bf31ec4aa781ae"
+    }
+  },
+  "views": {
+    "masked": {
+      "documents": 85226,
+      "vocabulary": 45211,
+      "zero": 16
+    },
+    "full": {
+      "documents": 102114,
+      "vocabulary": 49225,
+      "zero": 20
+    }
+  }
+}

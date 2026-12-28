@@ -1,0 +1,49 @@
+{
+  "task": "Ciao reconstruction from source records for Table S3. Use the fixed settings and the validation selection rule.",
+  "population": "All unique non-empty IDs in rating.txt, exclude placeholder product IDs 0, -1, null, None. At each iteration, retain users with at least 10 items and items with at least 5 users. Repeat until stable. Sort strings lexicographically. Every interaction is positive.",
+  "split": "Random permutation within each user in sorted order, PCG64 seed 20261225. First floor(n/10) for validation, next floor(n/10) for test. All other interactions for training. Known graph, no time cut. Hide training pairs only, with seed 122312 as in the main analysis.",
+  "settings": "All three scorers share the TCDSR encoders. Select the full-view encoder per seed on validation. Fit the retained-view encoder for 60 epochs. Select one scorer epoch per method by mean validation NDCG@20 across the five seeds.",
+  "arms": {
+    "G0": [],
+    "Profile56": [
+      5,
+      6
+    ],
+    "G7": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "seeds": [
+    2024,
+    2025,
+    2026,
+    2027,
+    2028
+  ],
+  "epochs": [
+    4,
+    10,
+    20,
+    35,
+    55
+  ],
+  "contrasts": [
+    [
+      "G7",
+      "Profile56"
+    ],
+    [
+      "G7",
+      "G0"
+    ]
+  ],
+  "metric": "NDCG@20",
+  "secondary": "Recall@20",
+  "inference": "descriptive five paired fits, no pooling across splits"
+}

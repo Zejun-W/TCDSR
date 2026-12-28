@@ -1,8 +1,16 @@
 __pycache__/
-*.pyc
-
-# Data, checkpoints, logs (not distributed in this repository)
-datasets/
-Model/
-History/
+*.py[cod]
+.venv/
+.env
 *.log
+*.pt
+*.pth
+*.npy
+*.npz
+*.pkl
+data/
+datasets/
+runs/
+output/
+*.docx
+*.zip

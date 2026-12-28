@@ -1,9 +1,4 @@
-# Runtime: Python 3.10.14
-# GPU runtime used by PyTorch/DGL: CUDA 12.1
-# Tested on Linux/WSL2 with NVIDIA RTX 4060 Ti
-
-torch==2.2.2
-dgl==2.4.0+cu121
-numpy==1.26.4
-scipy==1.15.2
-tqdm==4.67.3
+numpy==1.23.5
+scipy==1.10.1
+scikit-learn==1.2.2
+torch==2.5.1
